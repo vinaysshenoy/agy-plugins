@@ -1,0 +1,12 @@
+{
+  "name": "plan-workflow",
+  "displayName": "Plan Workflow",
+  "version": "3.0.0",
+  "description": "End-to-end spec-driven feature workflow (build-feature), adversarial document & product-spec review (doc-review), and subagent-driven plan implementation with cycle detection, root-cause redesigns, and whole-branch review (implement-plan).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Use build-feature to build <feature description>",
+    "Run doc-review in loop mode on docs/specs/<slug>/plan.md (fix findings scored >= 5 until clean)",
+    "Implement docs/specs/<slug>/plan.md on a new branch using implement-plan"
+  ]
+}
