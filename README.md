@@ -121,3 +121,9 @@ To allow an intentional benign example line in deterministic regex checks, appen
    agy plugin validate --strict ./plugins/<plugin-name>
    ```
 3. Start a new Antigravity session (if using `plugins.json`, it is picked up automatically).
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
