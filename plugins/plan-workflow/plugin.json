@@ -6,7 +6,7 @@
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Use build-feature to build <feature description>",
-    "Run doc-review in loop mode on docs/specs/yyyy-mm-dd-<slug>/plan.md (fix findings scored >= 5 until clean)",
+    "Run doc-review in loop mode on docs/specs/yyyy-mm-dd-<slug>/plan.md (fix findings scored >= 3 until clean)",
     "Implement docs/specs/yyyy-mm-dd-<slug>/plan.md on a new branch using implement-plan"
   ]
 }

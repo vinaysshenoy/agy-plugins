@@ -8,9 +8,9 @@ End-to-end spec-driven feature delivery, adversarial document/spec review, and s
   - Full lifecycle: `request feature -> draft & review product spec -> branch & save spec (docs/specs/yyyy-mm-dd-<slug>/spec.md) -> draft plan -> over-engineering gate (with spec + session transcript) -> adversarial doc-review loop -> save plan (docs/specs/yyyy-mm-dd-<slug>/plan.md) -> implement & review stages -> whole-branch review (with spec-drift check) & minor triage -> merge request`.
   - Supports **Standard mode (default)** and **Lite mode** (`build-feature lite`) for small, well-scoped changes.
 - **`doc-review`**:
-  - **Single-pass (default)**: `doc-adversarial-reviewer` -> `doc-finding-scorer` (1–10 likelihood × blast radius).
+  - **Single-pass (default)**: `doc-adversarial-reviewer` -> `doc-finding-scorer` (forced-choice 1–4 likelihood × blast radius; no middle score).
   - **Spec review mode**: cold, lightweight, strictly product-only `spec-reviewer` (single-pass Blocking/Major/Minor, no implementation checks).
-  - **Loop mode**: iteratively addresses findings scored `>= 5` and re-reviews, with a Round 2+ anti-churn cycle check that skips scoring and invokes `plan-root-cause-analyst` for a redesign proposal before rewriting.
+  - **Loop mode**: iteratively addresses findings scored `>= 3` (`3`–`4` fix, `1`–`2` defer) and re-reviews, with a Round 2+ anti-churn cycle check that skips scoring and invokes `plan-root-cause-analyst` for a redesign proposal before rewriting.
 - **`implement-plan`**:
   - Orchestrates `plan-implementer`, `plan-reviewer`, and `plan-root-cause-analyst` on a feature branch.
   - Enforces fresh reviewers per pass, fix history + reviewer attribution (`fix-induced`/`original`/`unclear`), mandatory 4-trigger cycle check, user-approved root-cause redesigns, 3-round cap, read-only `git status` guards, isolated `git push`, whole-branch review (including spec-drift check when sibling `spec.md` exists), and minor-findings triage in the final report.
@@ -42,7 +42,7 @@ retry dashboard or webhook management UI for now.
 2. **Draft Plan -> Over-Engineering Gate -> Adversarial Doc-Review (in scratch)**
    - `plan-drafter` (`Gemini Neon (High)`) inspects the codebase and drafts a cohesive step-by-step plan from `spec.md`.
    - `plan-overengineering-reviewer` (`Gemini Neon (High)`) audits the draft plan against `spec.md` **and** your session transcript. Suppose the plan sneaks in a persistent retry queue table and a multi-webhook registry—the gate returns `OVER-ENGINEERED`, citing your explicit *"single webhook URL ... keep it simple"* ask, and `plan-drafter` cuts the extra machinery before `doc-review` even starts.
-   - `doc-review` runs in **loop mode** (`doc-adversarial-reviewer` -> `doc-finding-scorer`, fixing findings scored `>= 5`). If Round 2+ shows churn, scoring is skipped and `plan-root-cause-analyst` proposes a simpler redesign for your approval.
+   - `doc-review` runs in **loop mode** (`doc-adversarial-reviewer` -> `doc-finding-scorer`, fixing findings scored `>= 3` on the 1–4 scale). If Round 2+ shows churn, scoring is skipped and `plan-root-cause-analyst` proposes a simpler redesign for your approval.
    - **Approval Gate 2:** You review the final plan + summary of cuts/fixes and pick **Save plan and start implementation** (or **Save plan only** to stop before coding).
    - The orchestrator commits `docs/specs/2026-12-31-export-webhooks/plan.md` right alongside `spec.md`.
 
@@ -94,7 +94,7 @@ parse active jobs cleanly without breaking existing human-readable output.
 | **Best for** | Multi-component features, tricky UX/invariants, higher risk of scope creep | Small, well-scoped features or CLI/UI additions |
 | **Spec review rounds** | Up to 2 fix rounds | Single pass (max 1 fix round) |
 | **Over-engineering gate** | Up to 2 simplification rounds | Single pass (max 1 simplification round) |
-| **Plan `doc-review`** | Full iterative loop (`fix >= 5`, up to 3 rounds + anti-churn RCA) | Single review + fix pass |
+| **Plan `doc-review`** | Full iterative loop (`fix >= 3`, up to 3 rounds + anti-churn RCA) | Single review + fix pass |
 | **Saved artifacts** | `docs/specs/yyyy-mm-dd-<slug>/spec.md` & `plan.md` on feature branch | Same |
 | **Implementation & reviews** | Staged `implement-plan` + whole-branch spec-drift check + MR | Same |
 
@@ -105,13 +105,13 @@ parse active jobs cleanly without breaking existing human-readable output.
 You can also invoke `doc-review` or `implement-plan` directly outside `build-feature`:
 
 ```text
-# Single-pass adversarial plan review (with 1-10 scores)
+# Single-pass adversarial plan review (with 1-4 forced-choice scores)
 Use doc-review on docs/specs/2026-12-31-export-webhooks/plan.md
 
 # Lightweight product-only spec review (no implementation checks)
 Use doc-review in spec mode on docs/specs/2026-12-31-export-webhooks/spec.md
 
-# Iterative plan review loop (fix findings scored >= 5 until clean, with anti-churn RCA)
+# Iterative plan review loop (fix findings scored >= 3 until clean, with anti-churn RCA)
 Run doc-review in loop mode on docs/specs/2026-12-31-export-webhooks/plan.md
 
 # Implement an already-approved plan on a new branch
@@ -129,7 +129,7 @@ Use implement-plan on docs/specs/2026-12-31-export-webhooks/plan.md
 | `plan-drafter` | Codebase-grounded implementation plan author & simplifier | `Gemini Neon (High)` |
 | `plan-overengineering-reviewer` | Contrarian / YAGNI gate auditing draft plan against `spec.md` + session transcript | `Gemini Neon (High)` |
 | `doc-adversarial-reviewer` | Read-only adversarial document reviewer | `Gemini Neon (High)` |
-| `doc-finding-scorer` | 1–10 likelihood × blast-radius scorer | `Gemini Neon (High)` |
+| `doc-finding-scorer` | Forced-choice 1–4 likelihood × blast-radius scorer | `Gemini Neon (High)` |
 | `plan-root-cause-analyst` | Read-only churn & root-cause analysis + redesign proposal | `Gemini Neon (High)` |
 | `plan-implementer` | Step implementation, normal fixes, redesign rework | `Gemini Helium (Medium)` (normal) / `Gemini Neon (High)` (redesign & whole-branch) |
 | `plan-reviewer` | Strictly read-only adversarial code & spec-drift reviewer | `Gemini Helium (Medium)` (per-step) / `Gemini Neon (High)` (redesign & whole-branch) |

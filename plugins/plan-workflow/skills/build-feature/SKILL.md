@@ -88,9 +88,9 @@ You are strictly the **orchestrator**: do not write repository code or long spec
      - If still `OVER-ENGINEERED` after the cap, present the unresolved over-engineering findings to the user via `ask_question` before continuing.
    - Mark `Draft plan and run over-engineering gate` `done` and `Run adversarial plan review` `in_progress`.
 4. **Adversarial Plan Review (`doc-review` loop)**:
-   - Run the `doc-review` **Iterative Loop Mode** (or single review+fix pass in Lite mode) on `<scratch>/<feature_dir>-plan-draft.md` (providing `docs/specs/<feature_dir>/spec.md` as context, using `plan-drafter` to apply `Score >= 5` fixes):
-     - `doc-adversarial-reviewer` (`Gemini Neon (High)`) -> Round 2+ 4-trigger cycle check **before** scoring (skipping `doc-finding-scorer` and invoking `plan-root-cause-analyst` on churn, requiring user approval before redesign) -> `doc-finding-scorer` (`Gemini Neon (High)`) -> fix `Score >= 5` (capped at 3 fix rounds).
-5. **Approval Gate 2 (`ask_question`)**: Present the final plan (with a concise summary of what the over-engineering gate and doc-review simplified/caught and any deferred `< 5` findings) with options:
+   - Run the `doc-review` **Iterative Loop Mode** (or single review+fix pass in Lite mode) on `<scratch>/<feature_dir>-plan-draft.md` (providing `docs/specs/<feature_dir>/spec.md` as context, using `plan-drafter` to apply `Score >= 3` fixes):
+     - `doc-adversarial-reviewer` (`Gemini Neon (High)`) -> Round 2+ 4-trigger cycle check **before** scoring (skipping `doc-finding-scorer` and invoking `plan-root-cause-analyst` on churn, requiring user approval before redesign) -> `doc-finding-scorer` (`Gemini Neon (High)`) -> fix `Score >= 3` (capped at 3 fix rounds).
+5. **Approval Gate 2 (`ask_question`)**: Present the final plan (with a concise summary of what the over-engineering gate and doc-review simplified/caught and any deferred `<= 2` findings) with options:
    - `(Recommended) Save plan and start implementation`
    - `Save plan only (stop before coding)`
    - `Revise plan`
