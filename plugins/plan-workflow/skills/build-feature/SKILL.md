@@ -2,11 +2,12 @@
 name: build-feature
 description: >-
   End-to-end feature workflow: clarify intent, draft and review a lightweight
-  product spec, branch and save the spec under docs/specs/<slug>/, draft an
-  implementation plan, run an over-engineering gate (with spec + session
-  transcript), run adversarial doc-review loop, save plan alongside spec,
-  implement and review stages, run whole-branch review with spec-drift check,
-  and raise a merge request. Use when asked to build a feature end-to-end.
+  product spec, branch and save the spec under docs/specs/yyyy-mm-dd-<slug>/,
+  draft an implementation plan, run an over-engineering gate (with spec +
+  session transcript), run adversarial doc-review loop, save plan alongside
+  spec, implement and review stages, run whole-branch review with spec-drift
+  check, and raise a merge request. Use when asked to build a feature
+  end-to-end.
 ---
 
 # Build Feature
@@ -30,8 +31,9 @@ You are strictly the **orchestrator**: do not write repository code or long spec
 ## Core Rules
 
 - **Strict approval gates**: Never save the spec, save the plan, start coding, start a redesign, or raise an MR without explicit user approval via `ask_question`. Never treat objections, frustration, or ambiguous replies as approval (clarify first).
-- **Clean working tree during drafting**: Draft specs and plans in the conversation scratch directory (`<appDataDir>/brain/<conversation-id>/scratch/`) until approved. Only write into `docs/specs/<slug>/` after approval and after creating the feature branch.
-- **Branch before saving**: Record `base_ref` and create the feature branch *before* saving `docs/specs/<slug>/spec.md`, so the base branch stays untouched until the merge request.
+- **Chronological spec folder naming**: Always prefix the feature folder name with the current local date in ISO format: `docs/specs/yyyy-mm-dd-<slug>/` (e.g. `docs/specs/2026-12-31-export-webhooks/`), so `docs/specs/` stays ordered chronologically. Use a short, lowercase kebab-case `<slug>`.
+- **Clean working tree during drafting**: Draft specs and plans in the conversation scratch directory (`<appDataDir>/brain/<conversation-id>/scratch/`) until approved. Only write into `docs/specs/yyyy-mm-dd-<slug>/` after approval and after creating the feature branch.
+- **Branch before saving**: Record `base_ref` and create the feature branch *before* saving `docs/specs/yyyy-mm-dd-<slug>/spec.md`, so the base branch stays untouched until the merge request.
 - **Read-only guards**: Capture `git status --porcelain` before and after every reviewer and analyst invocation (`spec-reviewer`, `plan-overengineering-reviewer`, `plan-reviewer`, `plan-root-cause-analyst`). If the working tree changed, stop and report it.
 - **Git & sandbox hygiene**: Keep local git commands sandboxed. Run `git push`, `glab mr create`, and `gh pr create` as their own isolated commands (retrying outside the sandbox only if network is blocked).
 
@@ -40,7 +42,7 @@ You are strictly the **orchestrator**: do not write repository code or long spec
 ## Phase 0: Setup & Clarification
 
 1. Run `git status --porcelain`. If unrelated uncommitted changes exist, ask the user how to proceed before continuing.
-2. Check whether `docs/specs/` already exists in the repo to match existing folder naming (e.g., numbered `0040-feature-slug` vs plain `kebab-case`). Choose a short, descriptive `<slug>`.
+2. Choose a short, lowercase kebab-case `<slug>` and form the date-prefixed feature folder `<feature_dir>` = `yyyy-mm-dd-<slug>` using today's local date (e.g. `2026-12-31-export-webhooks`). Specs and plans are saved under `docs/specs/<feature_dir>/`.
 3. Clarify **only** genuine product ambiguities or meaningful scope trade-offs using `ask_question` (skip if the user's request is already clear and unambiguous). Do not ask implementation questions here.
 4. Publish a live checklist with `update_steps`:
    - `Draft and review product spec`
@@ -53,7 +55,7 @@ You are strictly the **orchestrator**: do not write repository code or long spec
 
 ## Phase 1: Draft & Review Light Product Spec
 
-1. Set draft path: `<appDataDir>/brain/<conversation-id>/scratch/<slug>-spec-draft.md`.
+1. Set draft path: `<appDataDir>/brain/<conversation-id>/scratch/<feature_dir>-spec-draft.md`.
 2. Spawn `spec-drafter` (`TypeName: "spec-drafter"`, `Model: "Gemini Neon (High)"`, `Workspace: "inherit"`) with the user's feature request, any clarification answers, and the draft path.
 3. Spawn a cold goldfish `spec-reviewer` (`TypeName: "spec-reviewer"`, `Model: "Gemini Neon (High)"`, `Workspace: "inherit"`) passing **ONLY** the draft spec path (do NOT pass conversation history or summaries).
 4. **Lightweight fix loop** (Blocking/Major only; fold in same-review Minors; max 2 fix rounds in Standard mode, 1 in Lite mode):
@@ -65,28 +67,28 @@ You are strictly the **orchestrator**: do not write repository code or long spec
    - `Stop here`
 6. Once approved:
    - Record the current branch/commit as `base_ref` and create a descriptive feature branch (`git checkout -b <branch>`).
-   - Copy/write the approved spec to `docs/specs/<slug>/spec.md`.
-   - Stage and commit `docs/specs/<slug>/spec.md` on the feature branch, and push in its own command (if a remote exists).
+   - Copy/write the approved spec to `docs/specs/<feature_dir>/spec.md`.
+   - Stage and commit `docs/specs/<feature_dir>/spec.md` on the feature branch, and push in its own command (if a remote exists).
    - Mark `Draft and review product spec` `done` and `Draft plan and run over-engineering gate` `in_progress`.
 
 ---
 
 ## Phase 2: Draft Implementation Plan + Over-Engineering Gate + Doc-Review
 
-1. Set plan draft path: `<appDataDir>/brain/<conversation-id>/scratch/<slug>-plan-draft.md`.
-2. Spawn `plan-drafter` (`TypeName: "plan-drafter"`, `Model: "Gemini Neon (High)"`, `Workspace: "inherit"`) with the approved `docs/specs/<slug>/spec.md`, any user-stated technical constraints, and the plan draft path.
+1. Set plan draft path: `<appDataDir>/brain/<conversation-id>/scratch/<feature_dir>-plan-draft.md`.
+2. Spawn `plan-drafter` (`TypeName: "plan-drafter"`, `Model: "Gemini Neon (High)"`, `Workspace: "inherit"`) with the approved `docs/specs/<feature_dir>/spec.md`, any user-stated technical constraints, and the plan draft path.
 3. **Over-Engineering Gate** (runs BEFORE adversarial `doc-review`):
    - Locate your orchestrator transcript path: `~/.gemini/antigravity-cli/brain/<your-conversation-id>/.system_generated/logs/transcript.jsonl`.
    - Check `git status --porcelain` before and after, and spawn `plan-overengineering-reviewer` (`TypeName: "plan-overengineering-reviewer"`, `Model: "Gemini Neon (High)"`, `Workspace: "inherit"`) with:
-     - Approved spec path: `docs/specs/<slug>/spec.md`
-     - Draft plan path: `<scratch>/<slug>-plan-draft.md`
+     - Approved spec path: `docs/specs/<feature_dir>/spec.md`
+     - Draft plan path: `<scratch>/<feature_dir>-plan-draft.md`
      - Orchestrator transcript path: `~/.gemini/antigravity-cli/brain/<your-conversation-id>/.system_generated/logs/transcript.jsonl`
    - If verdict is `OVER-ENGINEERED`:
      - Spawn `plan-drafter` (`Gemini Neon (High)`) with the over-engineering findings verbatim to cut/simplify the plan, then re-run a fresh `plan-overengineering-reviewer` (max 2 rounds in Standard mode, 1 in Lite mode).
      - If still `OVER-ENGINEERED` after the cap, present the unresolved over-engineering findings to the user via `ask_question` before continuing.
    - Mark `Draft plan and run over-engineering gate` `done` and `Run adversarial plan review` `in_progress`.
 4. **Adversarial Plan Review (`doc-review` loop)**:
-   - Run the `doc-review` **Iterative Loop Mode** (or single review+fix pass in Lite mode) on `<scratch>/<slug>-plan-draft.md` (providing `docs/specs/<slug>/spec.md` as context, using `plan-drafter` to apply `Score >= 5` fixes):
+   - Run the `doc-review` **Iterative Loop Mode** (or single review+fix pass in Lite mode) on `<scratch>/<feature_dir>-plan-draft.md` (providing `docs/specs/<feature_dir>/spec.md` as context, using `plan-drafter` to apply `Score >= 5` fixes):
      - `doc-adversarial-reviewer` (`Gemini Neon (High)`) -> Round 2+ 4-trigger cycle check **before** scoring (skipping `doc-finding-scorer` and invoking `plan-root-cause-analyst` on churn, requiring user approval before redesign) -> `doc-finding-scorer` (`Gemini Neon (High)`) -> fix `Score >= 5` (capped at 3 fix rounds).
 5. **Approval Gate 2 (`ask_question`)**: Present the final plan (with a concise summary of what the over-engineering gate and doc-review simplified/caught and any deferred `< 5` findings) with options:
    - `(Recommended) Save plan and start implementation`
@@ -94,8 +96,8 @@ You are strictly the **orchestrator**: do not write repository code or long spec
    - `Revise plan`
    - `Stop here`
 6. Once approved (`Save plan and start implementation` or `Save plan only`):
-   - Save the approved plan alongside the spec at `docs/specs/<slug>/plan.md`.
-   - Stage and commit `docs/specs/<slug>/plan.md` on the feature branch, and push in its own command (if a remote exists).
+   - Save the approved plan alongside the spec at `docs/specs/<feature_dir>/plan.md`.
+   - Stage and commit `docs/specs/<feature_dir>/plan.md` on the feature branch, and push in its own command (if a remote exists).
    - Mark `Run adversarial plan review` `done`. If the user chose `Save plan only`, stop and report the saved paths and branch.
 
 ---
@@ -103,9 +105,9 @@ You are strictly the **orchestrator**: do not write repository code or long spec
 ## Phase 3 & 4: Implement Plan Stages + Whole-Branch Review (with Spec Drift)
 
 1. Mark `Implement and review plan stages` `in_progress`.
-2. Execute the `implement-plan` skill workflow on `docs/specs/<slug>/plan.md` with these two handoff parameters:
+2. Execute the `implement-plan` skill workflow on `docs/specs/<feature_dir>/plan.md` with these two handoff parameters:
    - **Reuse active branch & `base_ref`**: already created in Phase 1—do NOT create a second branch.
-   - **Spec-drift check**: pass `docs/specs/<slug>/spec.md` alongside `docs/specs/<slug>/plan.md` to the **whole-branch `plan-reviewer`** (`Gemini Neon (High)`) so it audits `git diff <base_ref>...HEAD` for both plan compliance/code defects AND spec drift (missing/broken CUJs, violated invariants, or unmet acceptance criteria).
+   - **Spec-drift check**: pass `docs/specs/<feature_dir>/spec.md` alongside `docs/specs/<feature_dir>/plan.md` to the **whole-branch `plan-reviewer`** (`Gemini Neon (High)`) so it audits `git diff <base_ref>...HEAD` for both plan compliance/code defects AND spec drift (missing/broken CUJs, violated invariants, or unmet acceptance criteria).
 3. Present the `implement-plan` final report including **Minor Findings Triage** (*Worth fixing* vs *Skip / low-value*).
 
 ---
@@ -121,7 +123,7 @@ You are strictly the **orchestrator**: do not write repository code or long spec
    - Inspect `git remote get-url origin` to choose `glab mr create` (GitLab) vs `gh pr create` (GitHub). If no remote is configured, report that and stop.
    - Run the create command as its own isolated command (retrying with `BypassSandbox: true` only if network is blocked).
    - Include in the MR/PR description:
-     - Links/paths to `docs/specs/<slug>/spec.md` and `docs/specs/<slug>/plan.md`
+     - Links/paths to `docs/specs/<feature_dir>/spec.md` and `docs/specs/<feature_dir>/plan.md`
      - Summary of user-facing changes and commits
      - Verification commands run and results
      - Any redesigns or accepted trade-offs

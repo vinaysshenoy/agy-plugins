@@ -5,7 +5,7 @@ End-to-end spec-driven feature delivery, adversarial document/spec review, and s
 ## Skills
 
 - **`build-feature`**:
-  - Full lifecycle: `request feature -> draft & review product spec -> branch & save spec (docs/specs/<slug>/spec.md) -> draft plan -> over-engineering gate (with spec + session transcript) -> adversarial doc-review loop -> save plan (docs/specs/<slug>/plan.md) -> implement & review stages -> whole-branch review (with spec-drift check) & minor triage -> merge request`.
+  - Full lifecycle: `request feature -> draft & review product spec -> branch & save spec (docs/specs/yyyy-mm-dd-<slug>/spec.md) -> draft plan -> over-engineering gate (with spec + session transcript) -> adversarial doc-review loop -> save plan (docs/specs/yyyy-mm-dd-<slug>/plan.md) -> implement & review stages -> whole-branch review (with spec-drift check) & minor triage -> merge request`.
   - Supports **Standard mode (default)** and **Lite mode** (`build-feature lite`) for small, well-scoped changes.
 - **`doc-review`**:
   - **Single-pass (default)**: `doc-adversarial-reviewer` -> `doc-finding-scorer` (1–10 likelihood × blast radius).
@@ -37,14 +37,14 @@ retry dashboard or webhook management UI for now.
    - `spec-drafter` (`Gemini Neon (High)`) writes a light, product-only spec (Intent, Critical User Journeys, Constraints & Invariants, Explicit Non-Goals, Acceptance Criteria) with zero file paths or code details.
    - A cold `spec-reviewer` (`Gemini Neon (High)`) reads **only** the draft spec (no chat history) and catches product gaps—e.g. missing user-visible behavior when an invalid URL is saved. Blocking/Major gaps are fixed (up to 2 rounds).
    - **Approval Gate 1:** You review the spec and pick **Approve spec and create feature branch**.
-   - The orchestrator creates `feat/export-webhooks` from your current branch (`base_ref`) and commits `docs/specs/export-webhooks/spec.md` on the feature branch (leaving `main` untouched).
+   - The orchestrator creates `feat/export-webhooks` from your current branch (`base_ref`) and commits `docs/specs/2026-12-31-export-webhooks/spec.md` on the feature branch (leaving `main` untouched).
 
 2. **Draft Plan -> Over-Engineering Gate -> Adversarial Doc-Review (in scratch)**
    - `plan-drafter` (`Gemini Neon (High)`) inspects the codebase and drafts a cohesive step-by-step plan from `spec.md`.
    - `plan-overengineering-reviewer` (`Gemini Neon (High)`) audits the draft plan against `spec.md` **and** your session transcript. Suppose the plan sneaks in a persistent retry queue table and a multi-webhook registry—the gate returns `OVER-ENGINEERED`, citing your explicit *"single webhook URL ... keep it simple"* ask, and `plan-drafter` cuts the extra machinery before `doc-review` even starts.
    - `doc-review` runs in **loop mode** (`doc-adversarial-reviewer` -> `doc-finding-scorer`, fixing findings scored `>= 5`). If Round 2+ shows churn, scoring is skipped and `plan-root-cause-analyst` proposes a simpler redesign for your approval.
    - **Approval Gate 2:** You review the final plan + summary of cuts/fixes and pick **Save plan and start implementation** (or **Save plan only** to stop before coding).
-   - The orchestrator commits `docs/specs/export-webhooks/plan.md` right alongside `spec.md`.
+   - The orchestrator commits `docs/specs/2026-12-31-export-webhooks/plan.md` right alongside `spec.md`.
 
 3. **Staged Implementation & Per-Step Review**
    - `implement-plan` reuses `feat/export-webhooks` and `base_ref`.
@@ -56,7 +56,7 @@ retry dashboard or webhook management UI for now.
 
 5. **Merge Request / PR**
    - You confirm **Raise merge request / PR** (or **Fix worth-fixing minor findings first, then raise MR**).
-   - The orchestrator creates the MR/PR (`glab` or `gh`) with links to `docs/specs/export-webhooks/spec.md` and `docs/specs/export-webhooks/plan.md`, commit summary, and verification results.
+   - The orchestrator creates the MR/PR (`glab` or `gh`) with links to `docs/specs/2026-12-31-export-webhooks/spec.md` and `docs/specs/2026-12-31-export-webhooks/plan.md`, commit summary, and verification results.
 
 ---
 
@@ -75,12 +75,12 @@ parse active jobs cleanly without breaking existing human-readable output.
 1. **Short Spec + Single Cold Review -> Branch & Save**
    - Skips unnecessary clarification if the request is already unambiguous.
    - `spec-drafter` writes a compact product spec (CUJs for `--json` vs default output, invariant that exit codes and default text output stay unchanged, explicit non-goal of changing other subcommands).
-   - `spec-reviewer` runs **1 pass** (max 1 fix round) -> you approve -> branches `feat/status-json-output` and commits `docs/specs/status-json-output/spec.md`.
+   - `spec-reviewer` runs **1 pass** (max 1 fix round) -> you approve -> branches `feat/status-json-output` and commits `docs/specs/2026-12-31-status-json-output/spec.md`.
 
 2. **Compact Plan + Single Over-Engineering & Doc-Review Pass -> Save**
    - `plan-drafter` writes a tight 2–3 step plan.
    - `plan-overengineering-reviewer` runs **1 pass** (ensuring the plan doesn't build a generic global output-formatter framework for one flag).
-   - `doc-review` runs **1 review + fix pass** -> you approve -> commits `docs/specs/status-json-output/plan.md`.
+   - `doc-review` runs **1 review + fix pass** -> you approve -> commits `docs/specs/2026-12-31-status-json-output/plan.md`.
 
 3. **Implement, Whole-Branch Spec-Drift Review & MR**
    - Runs the same `implement-plan` staged loop (`Gemini Helium (Medium)` per step, `Gemini Neon (High)` for whole-branch + spec-drift check), minor triage, and MR/PR creation.
@@ -95,7 +95,7 @@ parse active jobs cleanly without breaking existing human-readable output.
 | **Spec review rounds** | Up to 2 fix rounds | Single pass (max 1 fix round) |
 | **Over-engineering gate** | Up to 2 simplification rounds | Single pass (max 1 simplification round) |
 | **Plan `doc-review`** | Full iterative loop (`fix >= 5`, up to 3 rounds + anti-churn RCA) | Single review + fix pass |
-| **Saved artifacts** | `docs/specs/<slug>/spec.md` & `plan.md` on feature branch | Same |
+| **Saved artifacts** | `docs/specs/yyyy-mm-dd-<slug>/spec.md` & `plan.md` on feature branch | Same |
 | **Implementation & reviews** | Staged `implement-plan` + whole-branch spec-drift check + MR | Same |
 
 ---
@@ -106,16 +106,16 @@ You can also invoke `doc-review` or `implement-plan` directly outside `build-fea
 
 ```text
 # Single-pass adversarial plan review (with 1-10 scores)
-Use doc-review on docs/specs/export-webhooks/plan.md
+Use doc-review on docs/specs/2026-12-31-export-webhooks/plan.md
 
 # Lightweight product-only spec review (no implementation checks)
-Use doc-review in spec mode on docs/specs/export-webhooks/spec.md
+Use doc-review in spec mode on docs/specs/2026-12-31-export-webhooks/spec.md
 
 # Iterative plan review loop (fix findings scored >= 5 until clean, with anti-churn RCA)
-Run doc-review in loop mode on docs/specs/export-webhooks/plan.md
+Run doc-review in loop mode on docs/specs/2026-12-31-export-webhooks/plan.md
 
 # Implement an already-approved plan on a new branch
-Use implement-plan on docs/specs/export-webhooks/plan.md
+Use implement-plan on docs/specs/2026-12-31-export-webhooks/plan.md
 ```
 
 ---
