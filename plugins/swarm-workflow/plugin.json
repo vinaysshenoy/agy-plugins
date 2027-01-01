@@ -1,0 +1,11 @@
+{
+  "name": "swarm-workflow",
+  "displayName": "Swarm Workflow",
+  "version": "1.0.0",
+  "description": "Swarm-native spec-driven feature delivery and wave-based parallel plan execution with an over-engineering gate, off-board cold code reviews, and a review-churn redesign circuit breaker.",
+  "suggestedPrompts": [
+    "Use swarm-feature to build <feature description>",
+    "Use swarm-feature lite to build <small feature description>",
+    "Execute docs/specs/yyyy-mm-dd-<slug>/plan.md in parallel waves using swarm-plan"
+  ]
+}

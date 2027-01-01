@@ -4,7 +4,8 @@ Open-source collection of plugins for [Google Antigravity (`agy`)](https://antig
 
 ## Included Plugins
 
-- [`plugins/plan-workflow`](plugins/plan-workflow/README.md) — End-to-end spec-driven feature workflow (`build-feature`), adversarial document & product-spec review (`doc-review`), and subagent-driven plan implementation with cycle detection, root-cause redesigns, and whole-branch review (`implement-plan`).
+- [`plugins/plan-workflow`](plugins/plan-workflow/README.md) — Sequential subagent workflow: end-to-end spec-driven feature delivery (`build-feature`), adversarial document & product-spec review (`doc-review`, forced-choice 1–4 scoring), and step-by-step plan implementation with cycle detection, root-cause redesigns, and whole-branch review (`implement-plan`).
+- [`plugins/swarm-workflow`](plugins/swarm-workflow/README.md) — Swarm-native counterpart (`swarm-feature`, `swarm-plan`) using parallel `/swarm` workers (`workspace: "share"`) across disjoint dependency waves while preserving the over-engineering & fake-parallelism gate, off-board cold code reviews, and the 4-trigger review-churn redesign circuit breaker. Both plugins use non-overlapping skill/agent names and can stay enabled side by side.
 
 ---
 
@@ -27,9 +28,10 @@ Every plugin under `plugins/<name>/plugin.json` is automatically discovered on y
    }
    ```
    > **Note:** `entries` scans **one level deep**, so point `path` at `plugins/` (the parent folder of each plugin). Avoid keeping a duplicate copy of the same plugin in `~/.gemini/config/plugins/`. `agy plugin list` only lists plugins installed directly into `~/.gemini/config/plugins/`, whereas `plugins.json` entries are loaded automatically by Antigravity at session start.
-3. Validate the plugin manifest and agents:
+3. Validate the plugin manifests and agents:
    ```bash
    agy plugin validate --strict ~/Dev/agy-plugins/plugins/plan-workflow
+   agy plugin validate --strict ~/Dev/agy-plugins/plugins/swarm-workflow
    ```
 4. Start a new Antigravity session to load the skills and subagents.
 
