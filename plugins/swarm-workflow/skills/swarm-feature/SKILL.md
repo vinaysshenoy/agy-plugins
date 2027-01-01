@@ -6,16 +6,16 @@ description: >-
   draft a wave-based plan with disjoint file ownership, run an over-engineering
   & fake-parallelism gate (with spec + transcript), run forced-choice 1-4
   doc-review loop with anti-churn circuit breaker, execute parallel /swarm
-  waves with off-board cold reviews and redesign circuit breaker, run
-  whole-branch spec-drift review, and raise a merge request. Use when asked to
-  build a feature using swarm mode.
+  waves with native on-board @verifier peer-to-peer reviews and redesign
+  circuit breaker, run cold whole-branch spec-drift sign-off, and raise a merge
+  request. Use when asked to build a feature using swarm mode.
 ---
 
 # Swarm Feature
 
-Take a feature end-to-end using Antigravity's native `/swarm` for parallel implementation waves while keeping the **Over-Engineering Gate**, **Off-Board Cold Reviews**, and **Review-Churn Redesign Circuit Breaker** intact:
+Take a feature end-to-end using Antigravity's native `/swarm` for parallel implementation waves and on-board peer-to-peer `@verifier` reviews, while keeping the three high-stakes gates—**Over-Engineering Gate**, **Review-Churn Redesign Circuit Breaker**, and **Final Whole-Branch Spec-Drift Sign-Off**—strictly cold and independent:
 
-`request feature -> draft & cold-review spec -> branch & save spec (docs/specs/yyyy-mm-dd-<slug>/spec.md) -> draft wave-based plan -> over-engineering & fake-parallelism gate -> 1-4 doc-review loop -> save plan -> /swarm parallel waves + cold reviews + circuit breaker -> whole-branch spec-drift review & minor triage -> merge request`
+`request feature -> draft & cold-review spec -> branch & save spec (docs/specs/yyyy-mm-dd-<slug>/spec.md) -> draft wave-based plan -> over-engineering & fake-parallelism gate -> 1-4 doc-review loop -> save plan -> /swarm parallel waves + on-board @verifier + circuit breaker -> cold whole-branch spec-drift sign-off & minor triage -> merge request`
 
 You are strictly the **Coordinator**: do not write repository code or long spec/plan prose yourself.
 
@@ -26,8 +26,8 @@ You are strictly the **Coordinator**: do not write repository code or long spec/
 
 ## Model Tiering
 
-- **Upstream design, gates, doc reviews, RCA, redesigns & whole-branch review (`Gemini Neon (High)`)**: `swarm-spec-drafter`, `swarm-spec-reviewer`, `swarm-plan-drafter`, `swarm-overengineering-gate`, `swarm-doc-reviewer`, `swarm-doc-scorer`, `swarm-rca-analyst`, redesign workers/reviewers, and whole-branch `swarm-cold-reviewer` / rework workers.
-- **Per-wave implementer workers & per-slice cold reviewers (`Gemini Helium (Medium)`)**: parallel `swarm add` slice workers and per-slice `swarm-cold-reviewer`.
+- **Upstream design, cold gates, doc reviews, RCA, redesigns & whole-branch sign-off (`Gemini Neon (High)`)**: `swarm-spec-drafter`, `swarm-spec-reviewer`, `swarm-plan-drafter`, `swarm-overengineering-gate`, `swarm-doc-reviewer`, `swarm-doc-scorer`, `swarm-rca-analyst`, redesign workers/cold re-reviews, and cold whole-branch `swarm-cold-reviewer` / rework workers.
+- **Per-wave slice workers & on-board `@verifier` (`Gemini Helium (Medium)`)**: parallel `swarm add` slice workers (`workspace: "share"`) and wave `@verifier` (`workspace: "inherit"`).
 - **Optional stall monitor**: `Gemini Helium (Low)`.
 
 ## Core Rules
