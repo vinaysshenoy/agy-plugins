@@ -7,6 +7,7 @@ End-to-end spec-driven feature delivery, adversarial document/spec review, and s
 - **`build-feature`**:
   - Full lifecycle: `request feature -> draft & review product spec -> branch & save spec (docs/specs/yyyy-mm-dd-<slug>/spec.md) -> draft plan -> over-engineering gate (with spec + session transcript) -> adversarial doc-review loop -> save plan (docs/specs/yyyy-mm-dd-<slug>/plan.md) -> implement & review stages -> whole-branch review (with spec-drift check) & minor triage -> merge request`.
   - Supports **Standard mode (default)** and **Lite mode** (`build-feature lite`) for small, well-scoped changes.
+  - In Standard mode, detects early (in Phase 0 or right after spec approval, before plan drafting) when a feature spans multiple parallelizable surfaces and asks if you want to switch to [`swarm-workflow`](../swarm-workflow/README.md) (`swarm-feature`) with a short summary of the trade-offs.
 - **`doc-review`**:
   - **Single-pass (default)**: `doc-adversarial-reviewer` -> `doc-finding-scorer` (forced-choice 1–4 likelihood × blast radius; no middle score).
   - **Spec review mode**: cold, lightweight, strictly product-only `spec-reviewer` (single-pass Blocking/Major/Minor, no implementation checks).

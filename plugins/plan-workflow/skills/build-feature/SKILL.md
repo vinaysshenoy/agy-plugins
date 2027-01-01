@@ -30,6 +30,7 @@ You are strictly the **orchestrator**: do not write repository code or long spec
 
 ## Core Rules
 
+- **Early Swarm-Fit Detection (Standard mode only)**: As early as possible—in **Phase 0** if already clear from the request, or right after **Approval Gate 1** once the spec is pinned down (before drafting the plan)—evaluate whether the feature is a strong fit for parallel swarm execution (`swarm-workflow`). Only ask once per run, and skip this check in Lite mode.
 - **Strict approval gates**: Never save the spec, save the plan, start coding, start a redesign, or raise an MR without explicit user approval via `ask_question`. Never treat objections, frustration, or ambiguous replies as approval (clarify first).
 - **Chronological spec folder naming**: Always prefix the feature folder name with the current local date in ISO format: `docs/specs/yyyy-mm-dd-<slug>/` (e.g. `docs/specs/2026-12-31-export-webhooks/`), so `docs/specs/` stays ordered chronologically. Use a short, lowercase kebab-case `<slug>`.
 - **Clean working tree during drafting**: Draft specs and plans in the conversation scratch directory (`<appDataDir>/brain/<conversation-id>/scratch/`) until approved. Only write into `docs/specs/yyyy-mm-dd-<slug>/` after approval and after creating the feature branch.
@@ -44,7 +45,22 @@ You are strictly the **orchestrator**: do not write repository code or long spec
 1. Run `git status --porcelain`. If unrelated uncommitted changes exist, ask the user how to proceed before continuing.
 2. Choose a short, lowercase kebab-case `<slug>` and form the date-prefixed feature folder `<feature_dir>` = `yyyy-mm-dd-<slug>` using today's local date (e.g. `2026-12-31-export-webhooks`). Specs and plans are saved under `docs/specs/<feature_dir>/`.
 3. Clarify **only** genuine product ambiguities or meaningful scope trade-offs using `ask_question` (skip if the user's request is already clear and unambiguous). Do not ask implementation questions here.
-4. Publish a live checklist with `update_steps`:
+4. **Early Swarm-Fit Check (Standard mode only; skip in Lite mode)**:
+   Check if the request already clearly meets **2 or more** swarm-fit signals:
+   - Spans multiple independent surfaces/layers (e.g., backend API + frontend UI + CLI/docs) with naturally disjoint files.
+   - Contains 3+ parallelizable workstreams/adapters that share a thin upfront contract.
+   - Medium-to-large scope (likely 4+ implementation steps where sequential execution will be noticeably slower).
+   *(Stay silent and continue sequentially for small changes, single-module edits, or tightly coupled refactors.)*
+   If it clearly fits (and `swarm-feature` is available), ask the user right now via `ask_question` with:
+   - 1–2 bullets on *why* this feature looks parallelizable;
+   - A short trade-off comparison:
+     - **Swarm (`swarm-feature`)**: faster wall-clock time via parallel `workspace: "share"` waves, live Swarm UI visibility, and on-board peer-to-peer `@verifier` loops; keeps the over-engineering gate, 4-trigger churn circuit breaker, and cold whole-branch sign-off. *Trade-off*: higher token usage, wave merge overhead, and warmer per-wave reviews.
+     - **Sequential (`build-feature`)**: lower token cost, zero merge overhead, and strictly cold off-board `plan-reviewer` on every step. *Trade-off*: slower wall-clock time (one step at a time).
+   - Options:
+     - `(Recommended) Switch to swarm-feature (parallel waves)`
+     - `Stay with build-feature (sequential)`
+   If the user switches, hand off immediately to `swarm-feature` (carrying forward any clarification answers without re-asking). If they decline, remember their choice and do not ask again at Gate 1.
+5. Publish a live checklist with `update_steps`:
    - `Draft and review product spec`
    - `Draft plan and run over-engineering gate`
    - `Run adversarial plan review`
@@ -69,6 +85,7 @@ You are strictly the **orchestrator**: do not write repository code or long spec
    - Record the current branch/commit as `base_ref` and create a descriptive feature branch (`git checkout -b <branch>`).
    - Copy/write the approved spec to `docs/specs/<feature_dir>/spec.md`.
    - Stage and commit `docs/specs/<feature_dir>/spec.md` on the feature branch, and push in its own command (if a remote exists).
+   - **Swarm-Fit Fallback Check (Standard mode only, ONLY if not already asked in Phase 0)**: If the approved spec reveals 2+ swarm-fit signals (multiple disjoint surfaces, 3+ parallelizable workstreams, 4+ expected steps) and `swarm-feature` is available, run the same concise trade-off `ask_question` now—*before* drafting the plan. If the user chooses to switch, hand off directly to `swarm-feature` **Phase 2** (starting with `swarm-plan-drafter` on the already-saved `docs/specs/<feature_dir>/spec.md` and active feature branch).
    - Mark `Draft and review product spec` `done` and `Draft plan and run over-engineering gate` `in_progress`.
 
 ---
